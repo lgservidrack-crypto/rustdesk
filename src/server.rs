@@ -218,6 +218,10 @@ pub async fn create_tcp_connection(
     secure: bool,
     meta: ConnectionMeta,
 ) -> ResultType<()> {
+    // RemoteDrack: solo visor, ninguna conexión entrante se acepta.
+    if hbb_common::config::is_outgoing_only() {
+        bail!("incoming connections are disabled (outgoing only)");
+    }
     let mut stream = stream;
     // The address the connection layer keys on, whitelist and admission alike.
     let addr = hbb_common::try_into_v4(addr);
@@ -376,6 +380,11 @@ pub async fn create_relay_connection(
     ipv4: bool,
     meta: ConnectionMeta,
 ) {
+    // RemoteDrack: solo visor, ninguna conexión entrante se acepta.
+    if hbb_common::config::is_outgoing_only() {
+        log::warn!("relay connection refused: outgoing only");
+        return;
+    }
     if let Err(err) = create_relay_connection_(
         server,
         relay_server,
