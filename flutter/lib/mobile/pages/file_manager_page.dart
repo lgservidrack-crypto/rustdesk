@@ -288,10 +288,13 @@ class _FileManagerPageState extends State<FileManagerPage> {
     });
     gFFI.ffiModel.updateEventListener(gFFI.sessionId, widget.id);
     WakelockManager.enable(_uniqueKey);
+    // RemoteDrack: sin capturas ni grabación de pantalla durante la sesión.
+    gFFI.invokeMethod("set_secure", true);
   }
 
   @override
   void dispose() {
+    gFFI.invokeMethod("set_secure", false);
     model.close().whenComplete(() {
       gFFI.close();
       gFFI.dialogManager.dismissAll();

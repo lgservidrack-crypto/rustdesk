@@ -103,6 +103,8 @@ class _ViewCameraPageState extends State<ViewCameraPage>
           .showLoading(translate('Connecting...'), onCancel: closeConnection);
     });
     WakelockManager.enable(_uniqueKey);
+    // RemoteDrack: sin capturas ni grabación de pantalla durante la sesión.
+    gFFI.invokeMethod("set_secure", true);
     _physicalFocusNode.requestFocus();
     gFFI.inputModel.listenToMouse(true);
     gFFI.qualityMonitorModel.checkShowQualityMonitor(sessionId);
@@ -124,6 +126,7 @@ class _ViewCameraPageState extends State<ViewCameraPage>
   @override
   Future<void> dispose() async {
     WidgetsBinding.instance.removeObserver(this);
+    unawaited(gFFI.invokeMethod("set_secure", false));
     // https://github.com/flutter/flutter/issues/64935
     super.dispose();
     gFFI.dialogManager.hideMobileActionsOverlay(store: false);

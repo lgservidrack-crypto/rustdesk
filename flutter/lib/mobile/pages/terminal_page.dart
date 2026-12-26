@@ -132,6 +132,8 @@ class _TerminalPageState extends State<TerminalPage>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // RemoteDrack: sin capturas ni grabación de pantalla durante la sesión.
+    unawaited(gFFI.invokeMethod("set_secure", true));
 
     if (isWeb) {
       loadLocalTerminalFontIfNeeded();
@@ -342,6 +344,7 @@ class _TerminalPageState extends State<TerminalPage>
     _terminalClipboardNotice.clear();
     _terminalClipboardNoticeController?.close();
     WidgetsBinding.instance.removeObserver(this);
+    unawaited(gFFI.invokeMethod("set_secure", false));
     super.dispose();
     TerminalConnectionManager.releaseConnection(widget.id);
   }

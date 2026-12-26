@@ -285,11 +285,26 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    private var secureSessions = 0
+
     private fun initFlutterChannel(flutterMethodChannel: MethodChannel) {
         flutterMethodChannel.setMethodCallHandler { call, result ->
             if (documentPicker.handle(call, result)) return@setMethodCallHandler
             // make sure result will be invoked, otherwise flutter will await forever
             when (call.method) {
+                "set_secure" -> {
+                    // RemoteDrack: bloquea capturas y grabación mientras hay una sesión remota abierta.
+                    val on = call.arguments as? Boolean ?: false
+                    secureSessions = if (on) secureSessions + 1 else maxOf(0, secureSessions - 1)
+                    runOnUiThread {
+                        if (secureSessions > 0) {
+                            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                        } else {
+                            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                        }
+                    }
+                    result.success(true)
+                }
                 "init_service" -> {
                     // RemoteDrack: solo visor. El servicio de compartir pantalla no existe.
                     if (true) {
