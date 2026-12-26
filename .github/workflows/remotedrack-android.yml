@@ -351,11 +351,17 @@ jobs:
         KP: ${{ secrets.ANDROID_KEY_PASSWORD }}
       run: 'echo "$K" | base64 -d > /tmp/rd.jks
 
+        zip -d signed-aab/RemoteDrack-${{ env.VERSION }}.aab "META-INF/*.SF" "META-INF/*.RSA" "META-INF/*.DSA" "META-INF/*.EC" "META-INF/MANIFEST.MF" || true
+
         jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore /tmp/rd.jks -storepass "$SP" -keypass "$KP" signed-aab/RemoteDrack-${{ env.VERSION }}.aab "$A"
 
         jarsigner -verify signed-aab/RemoteDrack-${{ env.VERSION }}.aab | tail -1
 
         rm -f /tmp/rd.jks
+
+        unzip -l signed-aab/RemoteDrack-${{ env.VERSION }}.aab | grep " META-INF/"
+
+        test "$(unzip -l signed-aab/RemoteDrack-${{ env.VERSION }}.aab | grep -cE " META-INF/[^/]+\\.(SF|RSA|DSA|EC)$")" = 2
 
         '
     - name: Publicar el .aab
